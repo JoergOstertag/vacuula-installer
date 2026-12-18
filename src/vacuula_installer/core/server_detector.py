@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import ipaddress
 import logging
+import socket
 import threading
 from dataclasses import dataclass
 
@@ -105,6 +107,56 @@ def _parse_address(text: str) -> tuple[str, int]:
         return host, DEFAULT_SERVER_PORT
 
     return text, DEFAULT_SERVER_PORT
+
+
+# More specific failures win when several addresses of one name fail.
+_FAILURE_RANK = {NOT_FOUND: 0, NOT_VACUULA: 1, VERSION_INCOMPATIBLE: 2}
+
+
+def _candidate_ips(host: str, port: int) -> list[str]:
+    """The addresses to try for a user-entered host.
+
+    The result ends up in the robot's hosts file (``<ip> vacuula.local``),
+    which only takes addresses: a name such as ``my-homeassist-server`` there makes
+    vacuula.local unresolvable on the robot. A name is therefore resolved
+    here, on the computer, to its IPv4 addresses (the robots get IPv4 only).
+    An address literal is returned unchanged.
+    """
+    try:
+        ipaddress.ip_address(host)
+        return [host]
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError) as exc:
+        logger.warning("Could not resolve %r: %s", host, exc)
+        return []
+    ips = list(dict.fromkeys(str(info[4][0]) for info in infos))
+    logger.debug("Resolved %r to %s", host, ips)
+    return ips
+
+
+def _check_manual_host(host: str, port: int) -> _ServerDetails:
+    """Check every address of ``host`` and return the first one where a
+    Vacuula server answers; its ``ip`` is that address, never the name.
+    A stale DNS entry (e.g. an old DHCP lease) is skipped this way."""
+    ips = _candidate_ips(host, port)
+    if not ips:
+        raise _ServerCheckError(NOT_FOUND, f"{host!r} does not resolve to an IPv4 address")
+    # work with server where port is still 80 by default
+    ports = (port, 80) if port == DEFAULT_SERVER_PORT else (port,)
+    worst: _ServerCheckError | None = None
+    for ip in ips:
+        for p in ports:
+            try:
+                return _check_server(ip, p, MANUAL_CERT_PATH)
+            except _ServerCheckError as exc:
+                logger.warning("Manual server check failed at %s:%d (%s): %s", ip, p, exc.kind, exc)
+                if worst is None or _FAILURE_RANK.get(exc.kind, 0) > _FAILURE_RANK.get(worst.kind, 0):
+                    worst = exc
+    assert worst is not None
+    raise worst
 
 
 class _WorkerSignals(QObject):
@@ -220,25 +272,14 @@ class _ManualCheckWorker(QRunnable):
             self.signals.failed.emit(NOT_FOUND)
             return
         try:
-            details = _check_server(host, port, MANUAL_CERT_PATH)
+            details = _check_manual_host(host, port)
         except _ServerCheckError as exc:
-            logger.warning("Manual server check failed (%s): %s", exc.kind, exc)
-            
-            # work with server where port is still 80 by default
-            if port == DEFAULT_SERVER_PORT:
-                try:
-                    details = _check_server(host, 80, MANUAL_CERT_PATH)
-                except _ServerCheckError as exc2:
-                    logger.warning("Manual server check failed on port 80 (%s): %s", exc2.kind, exc2)
-                    self.signals.failed.emit(exc.kind)
-                    return
-            else:
-                self.signals.failed.emit(exc.kind)
-                return
+            self.signals.failed.emit(exc.kind)
+            return
 
         logger.info(
-            "Vacuula server (v%s) (manual) found at %s:%d (gen3 port %d, gen4 port %d)", 
-            details.version, details.ip, details.port, details.gen3_port, details.gen4_port
+            "Vacuula server (v%s) (manual %r) found at %s:%d (gen3 port %d, gen4 port %d)",
+            details.version, host, details.ip, details.port, details.gen3_port, details.gen4_port
         )
         self.signals.found.emit(details.ip, details.cert, details.port, details.gen3_port, details.gen4_port, details.timezone)
 
