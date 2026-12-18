@@ -17,6 +17,7 @@ class Gen4ProvisionScreen(QWidget):
         self._step = 0
         self._failed = False
         self._done = False
+        self._model = "robot"
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(20, 40, 20, 26)
@@ -69,7 +70,7 @@ class Gen4ProvisionScreen(QWidget):
         # robot. Hidden the rest of the time, and instead of the checklist.
         self._instructions = QLabel(self)
         self._instructions.setObjectName("serversearchDetailLabel")
-        self._instructions.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self._instructions.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._instructions.setWordWrap(True)
         self._instructions.hide()
         outer.addWidget(self._instructions)
@@ -92,6 +93,11 @@ class Gen4ProvisionScreen(QWidget):
         self._instructions.hide()
         self._steps_box.show()
         self.set_step(1)
+
+    def set_model(self, model: str | None) -> None:
+        """Robot display name used in the power-cycle instructions."""
+        self._model = model or "robot"
+        self._retranslate()
 
     def set_step(self, step: int) -> None:
         """`step` is the step in progress: everything before it is done,
@@ -129,6 +135,6 @@ class Gen4ProvisionScreen(QWidget):
         self._title.setText(self._translator.tr("provision.title"))
         for text, key in zip(self._texts, STEP_KEYS):
             text.setText(self._translator.tr(key))
-        self._instructions.setText(self._translator.tr("provision.gen4.instructions"))
+        self._instructions.setText(self._translator.tr("provision.gen4.instructions", model=self._model))
         if self._error.isVisible():
             self._error.setText(self._translator.tr("provision.failed"))

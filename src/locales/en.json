@@ -1,5 +1,5 @@
 {
-  "String-version": "16",
+  "String-version": "17",
   "app.window_title": "Vacuula-ifiyer",
   "app.version": "Installer v{version}",
   "app.download_logs": "Download logs",
@@ -12,7 +12,7 @@
   "disclaimer.title": "~ The disclaimer ~",
   "disclaimer.acknowledge": "I will <b>not disconnect the USB cable</b> before instructed to do so",
   "disclaimer.warning": "I have downloaded Vacuula from github.com/vacuula, as other sources could contain nefarious modifications",
-  "disclaimer.bullet1": "You need a recently (re)started robot",
+  "disclaimer.bullet1": "You need a recently (re)started robot: hold its power button until all lights go out, wait a few seconds, then press it once briefly",
   "disclaimer.bullet2": "If your robot is <i style='color:#A020F0'>r</i><i style='color:#9628F4'>a</i><i style='color:#8430F8'>i</i><i style='color:#6938FC'>n</i><i style='color:#3C40FE'>b</i><i style='color:#0047FF'>o</i><i style='color:#3C41E8'>w</i><i style='color:#823ECD'>i</i><i style='color:#C33EB8'>n</i><i style='color:#FF3FA4'>g</i>, get in touch!",
   "disclaimer.bullet3": "You will need a USB <b>data</b> cable",
   "disclaimer.bullet4": "Vacuula is not affiliated with Neato",
@@ -149,12 +149,20 @@
   "error.provision.initialize": "Failed to initialise the robot. Keep connected via USB and Wi-Fi",
   "error.provision.progress": "Unable to get progress status from robot. Keep connected via USB and Wi-Fi",
   "error.provision.script": "The Vacuula script has failed to run. Please download the logs and report this issue on GitHub or in the Discord!",
-  "error.provision.lock_exit": "The Vacuula script has ended unexpectedly, probably because robot was not restarted before starting. Please restart the robot and try again!",
+  "error.provision.lock_exit": "The Vacuula script has ended unexpectedly, probably because the robot was not restarted before starting. Restart the robot (hold the power button until all lights go out, wait a few seconds, press it once briefly), wait until it has fully started and try again!",
 
   "provision.gen4.step1": "Connecting to robot",
   "provision.gen4.step2": "Uploading Vacuula",
-  "provision.gen4.instructions": "To connect to the server, hold down the power button until your robot turns off and wait a few seconds. Then restart the robot and wait until it has fully started.",
+  "provision.gen4.instructions": "<b>Last step: restart your {model} so it loads Vacuula</b><br><br>1. <b>Turn it off:</b> press and hold the power button (the start button on top of the robot) until all lights go out, then release it.<br>2. Wait a few seconds.<br>3. <b>Turn it on:</b> press the power button once briefly.<br>4. Wait until the robot has fully started, it plays a sound when it is ready.<br><br>The USB cable may stay plugged in. As soon as the robot turns off, the installer moves on to the last page.",
 
   "finished.title": "Robot <i>bitten</i> by Vacuula",
-  "finished.subtitle": "You may now disconnect the robot from your computer and turn the robot on! Then please wait for the robot to show up in your <a href='http://{url}'>Vacuula server!</a>"
+  "finished.subtitle": "You may now disconnect the robot from your computer and turn the robot on! Then please wait for the robot to show up in your <a href='http://{url}'>Vacuula server!</a>",
+
+  "finished.power.gen4": "<b>Turn your {model} on:</b> if it is still off, press the power button (the start button on top) once briefly and wait for the start-up sound.<br><b>Turn it off later:</b> hold the power button until all lights go out.",
+  "finished.power.gen3": "<b>Your {model} restarts by itself</b> to load Vacuula, that is why it disconnected. Wait until it has fully started; without the dustbin the red error light flashes, put the dustbin back in.<br><b>Still off after a few minutes?</b> Press the power button (the start button on top) once briefly.<br><b>Turn it off later:</b> hold the power button about 10 seconds until all lights go out.",
+  "finished.server.title": "<b>How the robot reaches your server</b>",
+  "finished.server.gen4.mdns": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. The robot looks up vacuula.local via mDNS in your network; if that fails it uses the address found during the install, <b>{ip}</b>.",
+  "finished.server.gen4.manual": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. Because you entered the address by hand, vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file (no mDNS). If the server gets a new IP address, run the installer again.",
+  "finished.server.gen3": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file, the robot does not use mDNS. If the server gets a new IP address, the robot can no longer find it: reserve the address in your router or run the installer again.",
+  "finished.server.web": "Control the robot in the web interface of your server: <a href='http://{url}'>http://{url}</a>"
 }

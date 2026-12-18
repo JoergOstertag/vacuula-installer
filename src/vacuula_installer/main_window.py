@@ -32,6 +32,8 @@ from PySide6.QtWidgets import (
 from vacuula_installer.constants import (
     APP_VERSION,
     BACK_BUTTON_MARGIN,
+    GEN3_DEFAULT_PORT,
+    GEN4_DEFAULT_PORT,
     INTRO_DELAY_MS,
     LEFT_PANEL_RATIO,
     LOGO_MOVE_DURATION_MS,
@@ -59,7 +61,7 @@ from vacuula_installer.screens.connect_robot import ConnectRobotScreen
 from vacuula_installer.screens.disclaimer import DisclaimerScreen
 from vacuula_installer.screens.error import ErrorScreen
 from vacuula_installer.screens.find_server import FindServerScreen
-from vacuula_installer.screens.finished import FinishedScreen
+from vacuula_installer.screens.finished import FinishedScreen, RobotConnectionInfo
 from vacuula_installer.screens.firmware import FirmwareUpdateScreen
 from vacuula_installer.screens.gen4_provision import Gen4ProvisionScreen
 from vacuula_installer.screens.gen23_provision import Gen23ProvisionScreen
@@ -433,6 +435,7 @@ class MainWindow(QMainWindow):
                 self._show_error("error.generic.unexpected", detailed="error.generic.help")
 
     def _start_gen4_provisioning(self) -> None:
+        self._gen4_provision_screen.set_model(self._session.robot_model_display_name)
         self._gen4_provision_screen.reset()
         self._crossfade_to(self._gen4_provision_screen)
         self._set_back_action(None)
@@ -443,7 +446,7 @@ class MainWindow(QMainWindow):
             vacuula_cert=self._session.server_certificate or "",
             wifi_ssid=self._session.wifi_ssid,
             wifi_psk=self._session.wifi_pass,
-            gen4_port=self._session.gen4_port or 3443,
+            gen4_port=self._session.gen4_port or GEN4_DEFAULT_PORT,
             vacuula_port=self._session.vacuula_port or 8050,
             manual_ip=self._session.server_ip_manual,
             parent=self,
@@ -479,7 +482,26 @@ class MainWindow(QMainWindow):
         else:
             url = f"vacuula.local:{self._session.vacuula_port}"
         self._finished_screen.set_vacuula_url(url)
+        self._finished_screen.set_robot_info(self._robot_connection_info())
         self._crossfade_to(self._finished_screen)
+
+    def _robot_connection_info(self) -> RobotConnectionInfo | None:
+        """Where the installed robot connects to; same defaults as the
+        provisioners use when the server did not report a port."""
+        gen = self.get_gen()
+        if gen not in ("gen3", "gen4") or not self._session.server_ip:
+            return None
+        if gen == "gen4":
+            port = self._session.gen4_port or GEN4_DEFAULT_PORT
+        else:
+            port = self._session.gen3_port or GEN3_DEFAULT_PORT
+        return RobotConnectionInfo(
+            model=self._session.robot_model_display_name or "robot",
+            gen=gen,
+            server_ip=self._session.server_ip,
+            robot_port=port,
+            manual_ip=self._session.server_ip_manual,
+        )
 
     def _on_firmware(self, valid: bool, msg: str) -> None:
         if valid:

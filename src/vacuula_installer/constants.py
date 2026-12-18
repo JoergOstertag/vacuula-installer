@@ -20,6 +20,7 @@ WINDOWS_APP_USER_MODEL_ID = "Vacuula.Installer"
 # Vacuula defaults
 # --------------------------------------------------------------------------
 GEN3_DEFAULT_PORT = 335
+GEN4_DEFAULT_PORT = 3443
 
 # --------------------------------------------------------------------------
 # Filesystem layout

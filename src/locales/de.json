@@ -12,7 +12,7 @@
   "disclaimer.title": "~ Haftungsausschluss ~",
   "disclaimer.acknowledge": "Ich werde das <b>USB-Kabel nicht abziehen</b>, bevor ich dazu aufgefordert werde.",
   "disclaimer.warning": "Ich habe Vacuula von <b>github.com/vacuula</b> heruntergeladen, da andere Quellen schädliche Änderungen enthalten könnten.",
-  "disclaimer.bullet1": "Du benötigst einen vor Kurzem (neu) gestarteten Roboter.",
+  "disclaimer.bullet1": "Du benötigst einen vor Kurzem (neu) gestarteten Roboter: Einschaltknopf gedrückt halten, bis alle Lichter aus sind, einige Sekunden warten, dann einmal kurz drücken.",
   "disclaimer.bullet2": "Falls dein Roboter in <i style='color:#A020F0'>R</i><i style='color:#9628F4'>e</i><i style='color:#8430F8'>g</i><i style='color:#6938FC'>e</i><i style='color:#3C40FE'>n</i><i style='color:#0047FF'>b</i><i style='color:#3C41E8'>o</i><i style='color:#823ECD'>g</i><i style='color:#C33EB8'>e</i><i style='color:#FF3FA4'>n</i>farben leuchtet, melde dich bei uns!",
   "disclaimer.bullet3": "Du benötigst ein USB-<b>Daten</b>kabel.",
   "disclaimer.bullet4": "Vacuula ist nicht mit Neato verbunden.",
@@ -147,12 +147,20 @@
   "error.provision.initialize": "Roboter konnte nicht initialisiert werden. Lass ihn per USB und WLAN verbunden.",
   "error.provision.progress": "Fortschritt des Roboters kann nicht abgerufen werden. Lass ihn per USB und WLAN verbunden.",
   "error.provision.script": "Das Vacuula-Skript konnte nicht ausgeführt werden. Lade die Protokolle herunter und melde das Problem auf GitHub oder Discord!",
-  "error.provision.lock_exit": "Das Vacuula-Skript wurde unerwartet beendet, wahrscheinlich weil der Roboter vor Beginn nicht neu gestartet wurde. Starte den Roboter neu und versuche es erneut!",
+  "error.provision.lock_exit": "Das Vacuula-Skript wurde unerwartet beendet, wahrscheinlich weil der Roboter vor dem Start nicht neu gestartet wurde. Starte den Roboter neu (Einschaltknopf gedrückt halten, bis alle Lichter aus sind, einige Sekunden warten, einmal kurz drücken), warte, bis er vollständig hochgefahren ist, und versuche es erneut!",
 
   "provision.gen4.step1": "Verbindung zum Roboter wird hergestellt",
   "provision.gen4.step2": "Vacuula wird übertragen",
-  "provision.gen4.instructions": "Um eine Verbindung zum Server herzustellen, halte den Einschaltknopf gedrückt, bis sich der Roboter ausschaltet, und warte einige Sekunden. Starte den Roboter dann neu und warte, bis er vollständig hochgefahren ist.",
+  "provision.gen4.instructions": "<b>Letzter Schritt: Starte deinen {model} neu, damit er Vacuula lädt</b><br><br>1. <b>Ausschalten:</b> Halte den Einschaltknopf (den Start-Knopf oben auf dem Roboter) gedrückt, bis alle Lichter aus sind, und lass ihn dann los.<br>2. Warte einige Sekunden.<br>3. <b>Einschalten:</b> Drücke den Einschaltknopf einmal kurz.<br>4. Warte, bis der Roboter vollständig hochgefahren ist; er spielt dann einen Ton.<br><br>Das USB-Kabel darf stecken bleiben. Sobald der Roboter aus ist, wechselt der Installer auf die letzte Seite.",
 
   "finished.title": "Roboter wurde von Vacuula <i>gebissen</i>!",
-  "finished.subtitle": "Du kannst den Roboter jetzt vom Computer trennen und einschalten! Warte anschließend, bis er auf deinem <a href='http://{url}'>Vacuula-Server</a> erscheint."
+  "finished.subtitle": "Du kannst den Roboter jetzt vom Computer trennen und einschalten! Warte anschließend, bis er auf deinem <a href='http://{url}'>Vacuula-Server</a> erscheint.",
+
+  "finished.power.gen4": "<b>Schalte deinen {model} ein:</b> Ist er noch aus, drücke den Einschaltknopf (den Start-Knopf oben) einmal kurz und warte auf den Startton.<br><b>Später ausschalten:</b> Einschaltknopf gedrückt halten, bis alle Lichter aus sind.",
+  "finished.power.gen3": "<b>Dein {model} startet von selbst neu</b>, um Vacuula zu laden; deshalb wurde die Verbindung getrennt. Warte, bis er vollständig hochgefahren ist. Ohne Staubbehälter blinkt das rote Fehlerlicht, setze den Behälter wieder ein.<br><b>Nach einigen Minuten immer noch aus?</b> Drücke den Einschaltknopf (den Start-Knopf oben) einmal kurz.<br><b>Später ausschalten:</b> Einschaltknopf etwa 10 Sekunden gedrückt halten, bis alle Lichter aus sind.",
+  "finished.server.title": "<b>So erreicht der Roboter deinen Server</b>",
+  "finished.server.gen4.mdns": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. Den Namen vacuula.local sucht der Roboter per mDNS im Netz; klappt das nicht, nimmt er die bei der Installation gefundene Adresse <b>{ip}</b>.",
+  "finished.server.gen4.manual": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. Weil du die Adresse von Hand eingegeben hast, steht vacuula.local fest auf <b>{ip}</b> in der hosts-Datei des Roboters (kein mDNS). Bekommt der Server eine neue IP-Adresse, führe den Installer erneut aus.",
+  "finished.server.gen3": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. vacuula.local steht fest auf <b>{ip}</b> in der hosts-Datei des Roboters, mDNS nutzt er nicht. Bekommt der Server eine neue IP-Adresse, findet ihn der Roboter nicht mehr: reserviere die Adresse im Router oder führe den Installer erneut aus.",
+  "finished.server.web": "Steuern kannst du den Roboter in der Weboberfläche deines Servers: <a href='http://{url}'>http://{url}</a>"
 }

@@ -28,7 +28,7 @@ The installer is as batteries-included as we could make it, but of course we can
 </div>
 
 
-The installer __collects no data, only modifies your vacuum for the sole reason of allowing it to be controlled by your own server__. Generation 3 robots (after being bitten by vacuula) *currently* use nip.io to help connect to your server, this is a limitation of the models we haven't managed to work around cleanly yet.
+The installer __collects no data, only modifies your vacuum for the sole reason of allowing it to be controlled by your own server__. See [Where the robot connects to](#where-the-robot-connects-to) for what it sets up.
 
 ## Download from the latest release page!
 
@@ -63,6 +63,30 @@ We offer no guarantee, __you try to revive your robot on your own risk__ - we ar
 - Server IP changed? Gen4 robots initially try to use mDNS (`vacuula.local`) unless you entered the IP by hand during install, it also fallbacks to ip if mDNS fails. Gen3 robots keep the IP from the install, so they need the old address back or a new run of the installer. Reserving the server's address in your router's DHCP settings avoids the problem.
 - Yes *bitten* is used as a synonym to *installed* (or hacked/freed)
 - Linux user without a homedir or other issues? Try adding `--appimage-portable-home` and start from the commandline!
+
+## Turning the robot off and on
+
+The installer names the detected model and shows these steps at the right moment.
+
+| Robot                    | Turn off                               | Turn on                 |
+|--------------------------|----------------------------------------|-------------------------|
+| Gen3 (Botvac D3 - D7)    | Hold power button ~10 s until all dark | Press power button once |
+| Gen4 (D8, D9, D10, D800) | Hold power button until all dark       | Press power button once |
+
+The power button is the start button on top of the robot.
+
+- Gen4: after uploading, the installer asks you to turn the robot off, wait a few seconds and turn it on again. It is ready when it plays its start-up sound.
+- Gen3: the robot restarts by itself at the end of the install. Without the dustbin the red error light flashes; put the dustbin back in.
+
+## Where the robot connects to
+
+The installer finishes with a summary of these values for your robot.
+
+- Name: the robot always connects to `vacuula.local`.
+- Port: the gen4 or gen3 port your server reports (defaults 3443 and 335), encrypted with TLS. The robot only trusts your server's certificate, which the installer copies onto it.
+- Gen4: `vacuula.local` is looked up via mDNS; if that fails the robot uses the IP found during install. If you entered the IP by hand, it is written to the robot's hosts file instead.
+- Gen3: `vacuula.local` is written to the robot's hosts file with the IP found during install; no mDNS.
+- Web interface: `http://vacuula.local:<port>` (default 8050), or the IP if you entered it by hand.
 
 ## I want to help with the development! (yes there are things to improve)
 

@@ -21,6 +21,17 @@ ICON_COLOR = QColor("white")
 
 
 @dataclass(frozen=True)
+class RobotConnectionInfo:
+    """What the finished screen tells the user about the installed robot."""
+
+    model: str          # display name, e.g. "Neato D9"
+    gen: str            # "gen3" or "gen4"
+    server_ip: str      # address vacuula.local resolves to on the robot
+    robot_port: int     # port the robot connects to (gen3_port / gen4_port)
+    manual_ip: bool     # address entered by hand (gen4: hosts entry, no mDNS)
+
+
+@dataclass(frozen=True)
 class LinkButtonSpec:
     """One circular link button: an svg icon, a hover-name translation key,
     and the url it opens. Add more of these to `LINK_BUTTONS` below -- the
@@ -76,6 +87,7 @@ class FinishedScreen(QWidget):
         super().__init__(parent)
         self._translator = translator
         self._vacuula_url = "vacuula.local"
+        self._robot: RobotConnectionInfo | None = None
         self._link_buttons: list[CircleLinkButton] = []
 
         outer = QVBoxLayout(self)
@@ -101,9 +113,20 @@ class FinishedScreen(QWidget):
         self.finished_subtitle.setOpenExternalLinks(True)
         self.finished_subtitle.setWordWrap(True)
 
+        # Model specific: how to switch the robot on/off, and where it will
+        # connect to. Filled by set_robot_info(); hidden until then, the
+        # generic subtitle above is shown instead.
+        self._details = QLabel(self)
+        self._details.setObjectName("serversearchDetailLabel")
+        self._details.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self._details.setOpenExternalLinks(True)
+        self._details.setWordWrap(True)
+        self._details.hide()
+
         outer.addWidget(self._icon_label)
         outer.addWidget(self._finished_title)
         outer.addWidget(self.finished_subtitle)
+        outer.addWidget(self._details)
 
         outer.addSpacing(24)
         outer.addLayout(self._build_link_row())
@@ -123,10 +146,36 @@ class FinishedScreen(QWidget):
 
     def set_vacuula_url(self, url: str) -> None:
         self._vacuula_url = url
-        self.finished_subtitle.setText(self._translator.tr("finished.subtitle", url=self._vacuula_url))
+        self._retranslate()
+
+    def set_robot_info(self, info: RobotConnectionInfo | None) -> None:
+        """Show power on/off and server connection details for the
+        installed robot. ``None`` falls back to the generic subtitle."""
+        self._robot = info
+        self._retranslate()
+
+    def _details_html(self, info: RobotConnectionInfo) -> str:
+        tr = self._translator.tr
+        if info.gen == "gen4":
+            server_key = "finished.server.gen4.manual" if info.manual_ip else "finished.server.gen4.mdns"
+        else:
+            server_key = "finished.server.gen3"
+        parts = (
+            tr(f"finished.power.{info.gen}", model=info.model),
+            tr("finished.server.title") + "<br>" + tr(server_key, ip=info.server_ip, port=info.robot_port),
+            tr("finished.server.web", url=self._vacuula_url),
+        )
+        return "<br><br>".join(parts)
 
     def _retranslate(self) -> None:
         self._finished_title.setText(self._translator.tr("finished.title"))
-        self.finished_subtitle.setText(self._translator.tr("finished.subtitle", url=self._vacuula_url))
+        if self._robot is not None and self._robot.gen in ("gen3", "gen4"):
+            self.finished_subtitle.hide()
+            self._details.setText(self._details_html(self._robot))
+            self._details.show()
+        else:
+            self._details.hide()
+            self.finished_subtitle.setText(self._translator.tr("finished.subtitle", url=self._vacuula_url))
+            self.finished_subtitle.show()
         for button in self._link_buttons:
             button._retranslate()
