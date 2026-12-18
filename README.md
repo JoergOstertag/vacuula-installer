@@ -59,6 +59,7 @@ We offer no guarantee, __you try to revive your robot on your own risk__ - we ar
 
 - Robot not detected on Linux and you have a gen3 device? You need to add yourself to the group dialout `sudo usermod -aG dialout <username>` and reboot your computer
 - WiFi is required on the computer used to bite Gen2/Gen3 robots!
+- Gen2/Gen3: instead of joining the robot's network "Neato-..." by hand you can click *Connect automatically*. It uses `netsh` on Windows (adds an open profile set to manual connect), `nmcli` on Linux and `networksetup` on macOS (untested).
 - READ THE DISCLAIMER, it has important information!
 - Entering the server by name (e.g. `my-homeassist-server` instead of an IP)? The installer resolves the name on your computer, uses the first address where the Vacuula server answers and writes that IP to the robot - the robot itself cannot look the name up.
 - Server IP changed? Gen4 robots initially try to use mDNS (`vacuula.local`) unless you entered the IP by hand during install, it also fallbacks to ip if mDNS fails. Gen3 robots keep the IP from the install, so they need the old address back or a new run of the installer. Reserving the server's address in your router's DHCP settings avoids the problem.

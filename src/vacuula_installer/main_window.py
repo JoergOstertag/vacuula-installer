@@ -55,6 +55,8 @@ from vacuula_installer.core.gen23_provisioner import Gen23Provisioner
 from vacuula_installer.core.robot_detector import RobotDetector
 from vacuula_installer.core.server_detector import ServerDetector
 from vacuula_installer.core.session import SessionData
+from vacuula_installer.core.wifi_connect import OK as WIFI_OK
+from vacuula_installer.core.wifi_connect import WifiConnector
 from vacuula_installer.i18n import Translator
 from vacuula_installer.logger import download_logs
 from vacuula_installer.screens.connect_robot import ConnectRobotScreen
@@ -175,6 +177,7 @@ class MainWindow(QMainWindow):
         self._firmware_updater = FirmwareUpdater(self)
         self._gen23_wifi_fixer = Gen23WiFiFixer(self)
         self._ap_poller = Gen23ApPoller(self)
+        self._wifi_connector = WifiConnector(self)
         self._provisioner = Gen23Provisioner(self, self._session)
         self._gen4_provisioner: Gen4Provisioner | None = None
 
@@ -313,6 +316,8 @@ class MainWindow(QMainWindow):
             lambda: self._connect_to_wifi_screen.set_prewifi_checking(False)
         )
         self._connect_to_wifi_screen.prewifiConnectedClicked.connect(self._on_prewifi_connected_clicked)
+        self._connect_to_wifi_screen.prewifiAutoConnectRequested.connect(self._on_prewifi_auto_connect)
+        self._wifi_connector.finished.connect(self._on_prewifi_auto_connect_finished)
 
 
         self._ap_poller.networksReceived.connect(self._connect_to_wifi_screen.set_gen23_wifi_options)
@@ -402,6 +407,16 @@ class MainWindow(QMainWindow):
     def _on_prewifi_connected_clicked(self) -> None:
         self._connect_to_wifi_screen.set_prewifi_checking(True)
         self._ap_poller.check_now()
+
+    def _on_prewifi_auto_connect(self, ssid: str) -> None:
+        if ssid and self._wifi_connector.connect_to(ssid):
+            self._connect_to_wifi_screen.set_prewifi_auto_status("connecting")
+
+    def _on_prewifi_auto_connect_finished(self, kind: str, _detail: str) -> None:
+        self._connect_to_wifi_screen.set_prewifi_auto_status(kind)
+        if kind == WIFI_OK:
+            # same as the user clicking "I have connected!"
+            self._on_prewifi_connected_clicked()
 
     def _on_robot_ap_reached(self, info: dict) -> None:
         self._connect_to_wifi_screen.set_prewifi_checking(False)

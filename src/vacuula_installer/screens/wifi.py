@@ -39,6 +39,7 @@ class WifiScreen(QWidget):
 
     wifiAdded = Signal(str, str)
     prewifiConnectedClicked = Signal()
+    prewifiAutoConnectRequested = Signal(str)  # ssid of the robot's network
     rescanRequested = Signal()
 
     def __init__(self, translator: Translator, parent: QWidget | None = None) -> None:
@@ -50,6 +51,8 @@ class WifiScreen(QWidget):
         self._gen23_auto_manual = False  # switched to manual by us, not the user
         self._gen23_status_key: str | None = None
         self._gen23_loading = False
+        self._prewifi_ssid = ""
+        self._prewifi_auto_key: str | None = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(20, 40, 20, 26)
@@ -102,6 +105,25 @@ class WifiScreen(QWidget):
         self._prewifi_connected_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self._prewifi_connected_button.clicked.connect(self.prewifiConnectedClicked)
         layout.addWidget(self._prewifi_connected_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        # Optional: let the installer join the robot's open network itself.
+        layout.addSpacing(14)
+        self._prewifi_auto_button = QPushButton(page)
+        self._prewifi_auto_button.setObjectName("linkButton")
+        self._prewifi_auto_button.setFlat(True)
+        self._prewifi_auto_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._prewifi_auto_button.clicked.connect(
+            lambda: self.prewifiAutoConnectRequested.emit(self._prewifi_ssid)
+        )
+        layout.addWidget(self._prewifi_auto_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        self._prewifi_auto_status = QLabel(page)
+        self._prewifi_auto_status.setObjectName("serversearchDetailLabel")
+        self._prewifi_auto_status.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self._prewifi_auto_status.setWordWrap(True)
+        self._prewifi_auto_status.hide()
+        layout.addSpacing(6)
+        layout.addWidget(self._prewifi_auto_status)
 
         return page
 
@@ -446,11 +468,25 @@ class WifiScreen(QWidget):
         self._set_gen23_status("wifi.gen23.scan_failed")
 
     def set_gen23_prewifi_page(self, mac: str) -> None:
+        # Must match the network name shown in wifi.gen23.pre.explanation
+        self._prewifi_ssid = f"Neato-{mac}"
         self._prewifi_conn_explGen23.setText(self._translator.tr("wifi.gen23.pre.explanation", mac=mac))
+        self.set_prewifi_auto_status(None)
         self._central_stack.setCurrentWidget(self._gen23_prewifi_page)
 
     def set_prewifi_checking(self, checking: bool) -> None:
         self._prewifi_connected_button.setEnabled(not checking)
+
+    def set_prewifi_auto_status(self, kind: str | None) -> None:
+        """``None`` hides the status; "connecting" disables the button;
+        "ok" / "failed" / "unsupported" show the result."""
+        self._prewifi_auto_key = None if kind is None else f"wifi.gen23.pre.auto.{kind}"
+        self._prewifi_auto_button.setEnabled(kind != "connecting")
+        if self._prewifi_auto_key is None:
+            self._prewifi_auto_status.hide()
+        else:
+            self._prewifi_auto_status.setText(self._translator.tr(self._prewifi_auto_key, ssid=self._prewifi_ssid))
+            self._prewifi_auto_status.show()
 
     def set_gen23_page(self) -> None:
         self._central_stack.setCurrentWidget(self._gen23_wifi_page)
@@ -480,6 +516,9 @@ class WifiScreen(QWidget):
         self._prewifi_title_labelGen23.setText(self._translator.tr("wifi.gen23.pre.title"))
         self._prewifi_disclaimerGen23.setText(self._translator.tr("wifi.gen23.pre.disclaimer"))
         self._prewifi_connected_button.setText(self._translator.tr("wifi.gen23.pre.try_connection"))
+        self._prewifi_auto_button.setText(self._translator.tr("wifi.gen23.pre.auto.button"))
+        if self._prewifi_auto_key is not None:
+            self._prewifi_auto_status.setText(self._translator.tr(self._prewifi_auto_key, ssid=self._prewifi_ssid))
 
         self._wifi_title_labelGen23.setContentsMargins(0, 0, 0, 0)
         self._wifi_title_labelGen23.setWordWrap(False)

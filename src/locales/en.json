@@ -1,5 +1,5 @@
 {
-  "String-version": "17",
+  "String-version": "18",
   "app.window_title": "Vacuula-ifiyer",
   "app.version": "Installer v{version}",
   "app.download_logs": "Download logs",
@@ -158,11 +158,17 @@
   "finished.title": "Robot <i>bitten</i> by Vacuula",
   "finished.subtitle": "You may now disconnect the robot from your computer and turn the robot on! Then please wait for the robot to show up in your <a href='http://{url}'>Vacuula server!</a>",
 
-  "finished.power.gen4": "<b>Turn your {model} on:</b> if it is still off, press the power button (the start button on top) once briefly and wait for the start-up sound.<br><b>Turn it off later:</b> hold the power button until all lights go out.",
-  "finished.power.gen3": "<b>Your {model} restarts by itself</b> to load Vacuula, that is why it disconnected. Wait until it has fully started; without the dustbin the red error light flashes, put the dustbin back in.<br><b>Still off after a few minutes?</b> Press the power button (the start button on top) once briefly.<br><b>Turn it off later:</b> hold the power button about 10 seconds until all lights go out.",
+  "finished.power.gen4": "<b>You can unplug the USB cable now.</b><br><b>Turn your {model} on:</b> if it is still off, press the power button (the start button on top) once briefly and wait for the start-up sound.<br><b>Turn it off later:</b> hold the power button until all lights go out.",
+  "finished.power.gen3": "<b>You can unplug the USB cable now.</b><br><b>Your {model} restarts by itself</b> to load Vacuula, that is why it disconnected. Wait until it has fully started; without the dustbin the red error light flashes, put the dustbin back in.<br><b>Still off after a few minutes?</b> Press the power button (the start button on top) once briefly.<br><b>Turn it off later:</b> hold the power button about 10 seconds until all lights go out.",
   "finished.server.title": "<b>How the robot reaches your server</b>",
   "finished.server.gen4.mdns": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. The robot looks up vacuula.local via mDNS in your network; if that fails it uses the address found during the install, <b>{ip}</b>.",
   "finished.server.gen4.manual": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. Because you entered the address by hand, vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file (no mDNS). If the server gets a new IP address, run the installer again.",
   "finished.server.gen3": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file, the robot does not use mDNS. If the server gets a new IP address, the robot can no longer find it: reserve the address in your router or run the installer again.",
-  "finished.server.web": "Control the robot in the web interface of your server: <a href='http://{url}'>http://{url}</a>"
+  "finished.server.web": "Control the robot in the web interface of your server: <a href='http://{url}'>http://{url}</a>",
+
+  "wifi.gen23.pre.auto.button": "Connect automatically",
+  "wifi.gen23.pre.auto.connecting": "Connecting this computer to \"{ssid}\"…",
+  "wifi.gen23.pre.auto.ok": "Connected to \"{ssid}\", checking the robot…",
+  "wifi.gen23.pre.auto.failed": "Could not connect to \"{ssid}\" automatically. Wait until the network shows up and try again, or connect by hand.",
+  "wifi.gen23.pre.auto.unsupported": "Connecting automatically is not available on this computer. Please connect by hand."
 }
