@@ -36,6 +36,26 @@ def device_description(dev: usb.core.Device) -> str:
         return f"{dev!r}"
 
 
+
+def wpa_network_lines(ssid: str, psk: str | None) -> str:
+    """ssid/psk lines of a wpa_supplicant network block.
+
+    The SSID is written in hex, so quotes or other characters in it cannot
+    break the file. An empty password means an open network (key_mgmt=NONE);
+    64 hex digits are a raw key and are written without quotes (quoted, it
+    would count as a 64-character passphrase, which wpa_supplicant refuses).
+    """
+    if "\n" in ssid or "\r" in ssid or (psk and ("\n" in psk or "\r" in psk)):
+        raise ValueError("line break in SSID or password")
+    lines = [f"ssid={ssid.encode('utf-8').hex()}", "scan_ssid=1"]
+    if not psk:
+        lines.append("key_mgmt=NONE")
+    elif len(psk) == 64 and all(c in "0123456789abcdefABCDEF" for c in psk):
+        lines.append(f"psk={psk}")
+    else:
+        lines.append(f'psk="{psk}"')
+    return "\n                    ".join(lines)
+
 class Gen4Provisioner(QObject):
     """Pushes the vacuula install files to a Gen4 robot over MTP.
     Runs on a worker thread so the GUI doesn't freeze during the transfer."""
@@ -83,31 +103,40 @@ class Gen4Provisioner(QObject):
     # TODO: clean this up at some point... good enough for initial release
     def _run(self, dev: usb.core.Device) -> None:
         self._step.emit(1)  # connecting
-        if sys.platform == "win32":
-            from vacuula_installer.core.mtp.windows import WindowsMtpDevice
-            serial_number = RobotDetector._get_serial(dev)
-            mtp = WindowsMtpDevice(serial_number)
-            mtp.open_session(1)
-            storage_id = mtp.get_storage_ids()[0]
-        else:
+        # worker thread: every failure must end in _done, or the page hangs
+        mtp = None
+        try:
             try:
-                mtp = MtpDevice(dev)
+                if sys.platform == "win32":
+                    from vacuula_installer.core.mtp.windows import WindowsMtpDevice
+                    serial_number = RobotDetector._get_serial(dev)
+                    mtp = WindowsMtpDevice(serial_number)
+                else:
+                    mtp = MtpDevice(dev)
                 mtp.open_session(1)
                 storage_id = mtp.get_storage_ids()[0]
             except Exception:  # noqa: BLE001
                 self._done.emit("error.generic.connect")
                 return
 
-        self._step.emit(2)  # uploading
-        try:
-            self._install_static_files(mtp, storage_id)
-            self._set_vacuula_server(mtp, storage_id)
-            self._set_wifi(mtp, storage_id)
-            self._set_hosts(mtp, storage_id)
-        except Exception:  # noqa: BLE001
-            self._done.emit("error.generic.upload")
-            return
-        self._done.emit(None)
+            self._step.emit(2)  # uploading
+            try:
+                self._install_static_files(mtp, storage_id)
+                self._set_vacuula_server(mtp, storage_id)
+                self._set_wifi(mtp, storage_id)
+                self._set_hosts(mtp, storage_id)
+            except Exception:  # noqa: BLE001
+                self._done.emit("error.generic.upload")
+                return
+            self._done.emit(None)
+        finally:
+            # Windows: releases the WPD handle and COM (the Linux class has no close)
+            close = getattr(mtp, "close", None)
+            if close is not None:
+                try:
+                    close()
+                except Exception:  # noqa: BLE001
+                    pass
 
     def _install_static_files(self, mtp: MtpDevice | WindowsMtpDevice, storage_id: int) -> None:
         # install static files
@@ -141,9 +170,7 @@ class Gen4Provisioner(QObject):
             ctrl_interface_group=0
             update_config=1
             network={{
-                    ssid="{self.wifi_ssid}"
-                    scan_ssid=1
-                    psk="{self.wifi_psk}"
+                    {wpa_network_lines(self.wifi_ssid, self.wifi_psk)}
 }}
             """).encode('utf-8')
         mtp.send_file('/etc/wpa_supplicant/wpa_supplicant-wlan0.conf', storage_id, wifi_config)

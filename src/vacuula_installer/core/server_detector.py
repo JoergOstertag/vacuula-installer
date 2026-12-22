@@ -200,6 +200,15 @@ class _DetectionWorker(QRunnable):
 
     @Slot()
     def run(self) -> None:
+        # a worker that dies without a signal leaves _busy set, and the search
+        # never runs again; e.g. Zeroconf() raises OSError without a network
+        try:
+            self._run()
+        except Exception:  # noqa: BLE001
+            logger.exception("mDNS search failed")
+            self.signals.failed.emit(NOT_FOUND)
+
+    def _run(self) -> None:
         info = self._discover_vacuula()
         if info is None:
             self.signals.failed.emit(NOT_FOUND)
@@ -354,6 +363,8 @@ class ServerDetector(QObject):
     def _on_not_found(self, worker: QRunnable, kind: str) -> None:
         self._busy = False
         self._workers.discard(worker)
+        if not self._active:
+            return  # stopped meanwhile
         if kind == VERSION_INCOMPATIBLE:
             self.invalidServerVersion.emit()
 

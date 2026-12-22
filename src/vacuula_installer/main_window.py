@@ -385,7 +385,12 @@ class MainWindow(QMainWindow):
         self._provisioner.stop()
         self._gen23_wifi_fixer.stop()
         self._firmware_detector.stop()
-    
+        # created only when a Gen4 robot is provisioned; a late "done" from it
+        # must not mark the install as finished behind the error screen
+        gen4_provisioner = getattr(self, "_gen4_provisioner", None)
+        if gen4_provisioner is not None:
+            gen4_provisioner.stop()
+
         self._firmware_update_screen.page = "" # TODO: hack to not make disconnect, might not be needed actually? dont know, look into after initial release
 
         self._error_screen.show_error(message, detailed=detailed, restart_btn=restart_btn)
@@ -525,8 +530,8 @@ class MainWindow(QMainWindow):
             self._crossfade_to(self._firmware_update_screen)
             self._firmware_update_screen.set_generation(self.get_gen())
         else:
-            #TODO: check if link is clickable here (error.firmware.help)
-            self._show_error(msg, detailed="error.firmware.help" if msg == "error.firmware.invalid" else "error.generic.help")
+            # "error.firmware.invalid" is handled above (update screen)
+            self._show_error(msg, detailed="error.generic.help")
 
     def _select_dev_or_server_screen(self) -> None:
         if not getattr(sys, "frozen", False):

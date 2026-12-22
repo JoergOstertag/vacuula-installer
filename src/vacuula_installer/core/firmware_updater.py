@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 import tempfile
 import threading
@@ -78,9 +79,35 @@ def _resolve_download(asset: FirmwareAsset) -> tuple[str, dict[str, str]]:
 
 
 def firmware_cache_dir() -> Path:
-    path = Path(tempfile.gettempdir()) / "vacuula_firmware"
-    path.mkdir(parents=True, exist_ok=True)
+    """Per-user cache folder for downloaded firmware.
+
+    Windows: the temp folder is per user already. Linux/macOS: /tmp is shared,
+    another local user could create the folder first and swap the image, so
+    the cache lives in the user's own cache folder, readable only by them.
+    """
+    if sys.platform == "win32":
+        path = Path(tempfile.gettempdir()) / "vacuula_firmware"
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    path = base / "vacuula" / "firmware"
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(path, 0o700)
     return path
+
+
+def firmware_file_ok(asset: FirmwareAsset, path: Path) -> bool:
+    """True if the cached file exists and still has the expected checksum
+    (checked again right before installing, not only after the download)."""
+    if not path.is_file():
+        return False
+    if asset.sha256 is None:
+        return True
+    hasher = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest() == asset.sha256.lower()
 
 
 # -- updater ------------------------------------------------------------------------
@@ -227,8 +254,8 @@ class FirmwareUpdater(QObject):
             return
 
         file_path = firmware_cache_dir() / asset.filename
-        if not file_path.exists():
-            self._install_failed.emit(key, "Firmware file not found on disk -- download it first")
+        if not firmware_file_ok(asset, file_path):
+            self._install_failed.emit(key, "Firmware file missing or changed on disk -- download it again")
             return
 
         target_serial = RobotDetector._get_serial(device)
@@ -298,8 +325,8 @@ class FirmwareUpdater(QObject):
             return
 
         file_path = firmware_cache_dir() / asset.filename
-        if not file_path.exists():
-            self._install_failed.emit(key, "Firmware file not found on disk -- download it first")
+        if not firmware_file_ok(asset, file_path):
+            self._install_failed.emit(key, "Firmware file missing or changed on disk -- download it again")
             return
 
         # MTP objects (COM on Windows) must be created, used and closed on

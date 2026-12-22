@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from os import mkdir
+import logging
 import tarfile
 import tempfile
 import threading
@@ -14,6 +14,8 @@ from vacuula_installer.constants import GEN3_DEFAULT_PORT, SCRIPTS_DIR
 from vacuula_installer.core.neato_blast import upload_file
 from vacuula_installer.core.robot_detector import RobotDetector
 from vacuula_installer.core.session import SessionData
+
+logger = logging.getLogger(__name__)
 
 def _arm_movw(rd: int, value: int) -> bytes:
     """ARM (A1) 'MOVW Rd, #imm16' little-endian: imm12[7:0], Rd|imm12[11:8], imm4, 0xE3"""
@@ -124,7 +126,11 @@ class Gen23WiFiFixer(QObject):
     def gen23_get_mac_from_version(get_version: str | None) -> str | None:
         if not get_version:
             return None
-        serial = get_version.split("MainBoard Serial Number,")[1].split(",")[1].strip()
+        # a partial GetVersion answer may lack the line: no serial then, not a crash
+        parts = get_version.split("MainBoard Serial Number,", 1)
+        if len(parts) < 2 or len(parts[1].split(",")) < 2:
+            return None
+        serial = parts[1].split(",")[1].strip()
         if len(serial) == 12:
             return serial
         return None
@@ -145,18 +151,21 @@ class Gen23WiFiFixer(QObject):
     # -- upload (worker thread) --------------------------------------------------
 
     def _upload_scripts(self, device: usb.core.Device, session: SessionData) -> bool:
-        target_serial = RobotDetector._get_serial(device)
-        port = RobotDetector._find_serial_port(device, target_serial)
-        if port is None:
-            return False
-
-        with tempfile.TemporaryDirectory() as tmp:  # deleted when the block exits
-            tarball = self._generate_tarball(Path(tmp), session)
-            try:
-                upload_file(port, str(tarball), "Tarball", noburn=True)
-            except Exception:  # noqa: BLE001
+        # runs in a worker thread: every failure must end in False, otherwise
+        # _uploadDone is never emitted and the page waits forever
+        try:
+            target_serial = RobotDetector._get_serial(device)
+            port = RobotDetector._find_serial_port(device, target_serial)
+            if port is None:
                 return False
-        return True
+
+            with tempfile.TemporaryDirectory() as tmp:  # deleted when the block exits
+                tarball = self._generate_tarball(Path(tmp), session)
+                # False when the robot rejects (NAKs) the file
+                return bool(upload_file(port, str(tarball), "Tarball", noburn=True))
+        except Exception:  # noqa: BLE001
+            logger.exception("uploading the gen3 scripts failed")
+            return False
 
     def _generate_tarball(self, tmp_dir: Path, session: SessionData) -> Path:
         tarball = tmp_dir / "vacuula.tar.gz"

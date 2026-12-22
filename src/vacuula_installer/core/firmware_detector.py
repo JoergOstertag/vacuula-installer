@@ -67,11 +67,15 @@ class FirmwareDetector(QObject):
         "Connect to MTP, read version.txt and search for valid string, return version"
         if sys.platform == "win32":
             from vacuula_installer.core.mtp.windows import WindowsMtpDevice
-            serial_number = RobotDetector._get_serial(device)
-            with WindowsMtpDevice(serial_number) as mtp:
-                mtp.open_session(1)
-                storage_id = mtp.get_storage_ids()[0]
-                raw_version_data = mtp.read_file(storage_id, ["version.txt"])
+            try:
+                serial_number = RobotDetector._get_serial(device)
+                with WindowsMtpDevice(serial_number) as mtp:
+                    mtp.open_session(1)
+                    storage_id = mtp.get_storage_ids()[0]
+                    raw_version_data = mtp.read_file(storage_id, ["version.txt"])
+            except Exception:  # noqa: BLE001
+                # e.g. Windows has not listed the device yet: an error screen, not a hang
+                return False, "error.generic.connect"
         else:
             try:
                 mtp = MtpDevice(device)
