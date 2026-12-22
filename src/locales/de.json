@@ -1,5 +1,5 @@
 {
-  "String-version": "14",
+  "String-version": "19",
   "app.window_title": "Vacuula-ifizierer",
   "app.version": "Installationsprogramm v{version}",
   "app.download_logs": "Protokolle herunterladen",
@@ -30,11 +30,12 @@
   "serversearch.enter_ip_manually": "IP-Adresse manuell eingeben",
   "serversearch.manual.placeholder": "IP-Adresse eingeben",
   "serversearch.manual.try_connection": "Verbindung testen",
-  "serversearch.manual.incompatible": "Kein Vacuula-Server",
   "serversearch.manual.not_found": "Unter dieser Adresse wurde kein Server gefunden.",
 
   "error.title": "Ein Fehler ist aufgetreten",
   "error.restart": "Installation erneut versuchen",
+  "error.server.version": "Server- und Installer-Version passen nicht zusammen",
+  "error.server.version.detailed": "Bitte aktualisiere deinen Vacuula-Server und den Vacuula-Installer auf die neuesten Versionen!",
 
   "error.multiple_robots": "Mehrere Roboter erkannt. Bitte schließe nur einen an.",
   "error.multiple_robots.detailed": "Der Installer unterstützt derzeit nur einen Roboter gleichzeitig. In zukünftigen Versionen kann möglicherweise zwischen mehreren angeschlossenen Robotern ausgewählt werden.",
@@ -58,7 +59,7 @@
   "connect.status.waiting": "Noch kein Roboter erkannt",
   "connect.status.detected": "{model} erkannt",
   "connect.start_install": "Installation starten",
-  "connect.installing": "Wird gestartet...",
+  "connect.installing": "Wird gestartet…",
 
   "wifi.title": "Verbinde deinen Roboter mit dem WLAN",
   "wifi.explanation": "Vacuula muss deinen Server erreichen können!",
@@ -69,7 +70,7 @@
   "wifi.button": "Weiter",
 
   "wifi.gen23.pre.title": "Verbinde dich mit dem WLAN des Roboters",
-  "wifi.gen23.pre.explanation": "Verbinde diesen Computer mit dem WLAN-Netzwerk \"<b>Neato-{mac}</b>\".",
+  "wifi.gen23.pre.explanation": "Verbinde diesen Computer mit dem WLAN-Netzwerk „<b>Neato-{mac}</b>“.",
   "wifi.gen23.pre.disclaimer": "<i>Wie bei der Original-App muss dein Roboter über seine eigene WLAN-Verbindung eingerichtet werden. Ein Netzwerk mit dem oben genannten Namen sollte bald angezeigt werden. Falls es nach ein paar Minuten nicht erscheint, starte zuerst das WLAN deines Computers, dann den Installer und zuletzt den Roboter neu.</i>",
   "wifi.gen23.pre.try_connection": "Ich bin verbunden!",
 
@@ -91,8 +92,8 @@
   "firmware.downloading": "Firmware wird heruntergeladen",
   "firmware.install": "Firmware installieren",
 
-  "firmware.install.step.starting": "Firmwareaktualisierung wird gestartet...",
-  "firmware.install.step.reset_network": "Netzwerkeinstellungen werden zurückgesetzt...",
+  "firmware.install.step.starting": "Firmwareaktualisierung wird gestartet…",
+  "firmware.install.step.reset_network": "Netzwerkeinstellungen werden zurückgesetzt…",
   "firmware.install.step.handshake": "Verbindung zum Roboter wird hergestellt",
   "firmware.install.step.sending": "Firmware wird an den Roboter gesendet",
   "firmware.install.step.awaiting_ack": "Warte auf die Empfangsbestätigung des Roboters",
@@ -125,14 +126,15 @@
   "provision.title": "Roboter wird eingerichtet",
 
   "serversearch.manual.failed": "Verbindung zu dieser Adresse fehlgeschlagen",
+  "serversearch.manual.not_vacuula": "Kein Vacuula-Server",
   "error.gen23.firmware": "Nicht unterstützte Firmware erkannt",
   "error.gen23.generic.detailed": "Der Installer konnte die benötigten Informationen nicht vom Roboter lesen. Stelle sicher, dass er eingeschaltet und per USB verbunden ist, und versuche es erneut.",
   "firmware.download_failed": "Firmware-Download fehlgeschlagen: {reason}",
   "firmware.install_failed": "Installation der Firmware fehlgeschlagen: {reason}",
   "firmware.try_again": "Erneut versuchen",
-  "firmware.install.step.waiting": "Warte auf den Roboter...",
+  "firmware.install.step.waiting": "Warte auf den Roboter…",
   "firmware.install.step.done": "Firmwareaktualisierung abgeschlossen",
-  "firmware.install.step.unknown": "Wird verarbeitet...",
+  "firmware.install.step.unknown": "Wird verarbeitet…",
   "provision.failed": "Einrichtung des Roboters fehlgeschlagen",
   "provision.gen23.failed": "Einrichtung des Roboters fehlgeschlagen",
 
@@ -151,18 +153,20 @@
 
   "provision.gen4.step1": "Verbindung zum Roboter wird hergestellt",
   "provision.gen4.step2": "Vacuula wird übertragen",
-  "provision.gen4.instructions": "<b>Letzter Schritt: Starte deinen {model} neu, damit er Vacuula lädt</b><br><br>1. <b>Ausschalten:</b> Halte den Einschaltknopf (den Start-Knopf oben auf dem Roboter) gedrückt, bis alle Lichter aus sind, und lass ihn dann los.<br>2. Warte einige Sekunden.<br>3. <b>Einschalten:</b> Drücke den Einschaltknopf einmal kurz.<br>4. Warte, bis der Roboter vollständig hochgefahren ist; er spielt dann einen Ton.<br><br>Das USB-Kabel darf stecken bleiben. Sobald der Roboter aus ist, wechselt der Installer auf die letzte Seite.",
+  "provision.gen4.instructions": "Letzter Schritt: Starte deinen {model} neu, damit er Vacuula lädt\n<b>Ausschalten:</b> Start-Knopf oben gedrückt halten, bis alle Lichter aus sind, dann loslassen.\nEinige Sekunden warten.\n<b>Einschalten:</b> Start-Knopf einmal kurz drücken.\nWarten, bis der Roboter hochgefahren ist; er spielt dann einen Ton.\nDas USB-Kabel darf stecken bleiben. Sobald der Roboter aus ist, wechselt der Installer auf die letzte Seite.",
 
   "finished.title": "Roboter wurde von Vacuula <i>gebissen</i>!",
-  "finished.subtitle": "Du kannst den Roboter jetzt vom Computer trennen und einschalten! Warte anschließend, bis er auf deinem <a href='http://{url}'>Vacuula-Server</a> erscheint.",
+  "finished.unplug": "Du kannst das USB-Kabel jetzt abziehen.",
+  "finished.power.title": "Ein- und ausschalten",
+  "finished.subtitle": "Du kannst den Roboter jetzt vom Computer trennen. Ist er aus, schalte ihn ein und warte, bis er auf deinem <a href='http://{url}'>Vacuula-Server</a> erscheint.",
 
-  "finished.power.gen4": "<b>Du kannst das USB-Kabel jetzt abziehen.</b><br><b>Schalte deinen {model} ein:</b> Ist er noch aus, drücke den Einschaltknopf (den Start-Knopf oben) einmal kurz und warte auf den Startton.<br><b>Später ausschalten:</b> Einschaltknopf gedrückt halten, bis alle Lichter aus sind.",
-  "finished.power.gen3": "<b>Du kannst das USB-Kabel jetzt abziehen.</b><br><b>Dein {model} startet von selbst neu</b>, um Vacuula zu laden; deshalb wurde die Verbindung getrennt. Warte, bis er vollständig hochgefahren ist. Ohne Staubbehälter blinkt das rote Fehlerlicht, setze den Behälter wieder ein.<br><b>Nach einigen Minuten immer noch aus?</b> Drücke den Einschaltknopf (den Start-Knopf oben) einmal kurz.<br><b>Später ausschalten:</b> Einschaltknopf etwa 10 Sekunden gedrückt halten, bis alle Lichter aus sind.",
-  "finished.server.title": "<b>So erreicht der Roboter deinen Server</b>",
-  "finished.server.gen4.mdns": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. Den Namen vacuula.local sucht der Roboter per mDNS im Netz; klappt das nicht, nimmt er die bei der Installation gefundene Adresse <b>{ip}</b>.",
-  "finished.server.gen4.manual": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. Weil du die Adresse von Hand eingegeben hast, steht vacuula.local fest auf <b>{ip}</b> in der hosts-Datei des Roboters (kein mDNS). Bekommt der Server eine neue IP-Adresse, führe den Installer erneut aus.",
-  "finished.server.gen3": "Er verbindet sich mit <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt per TLS. Er vertraut nur dem Zertifikat deines Servers, das der Installer auf den Roboter kopiert hat. vacuula.local steht fest auf <b>{ip}</b> in der hosts-Datei des Roboters, mDNS nutzt er nicht. Bekommt der Server eine neue IP-Adresse, findet ihn der Roboter nicht mehr: reserviere die Adresse im Router oder führe den Installer erneut aus.",
-  "finished.server.web": "Steuern kannst du den Roboter in der Weboberfläche deines Servers: <a href='http://{url}'>http://{url}</a>",
+  "finished.power.gen4": "<b>Einschalten:</b> Ist dein {model} noch aus, drücke den Start-Knopf oben einmal kurz und warte auf den Startton.\n<b>Ausschalten:</b> Start-Knopf gedrückt halten, bis alle Lichter aus sind.",
+  "finished.power.gen3": "<b>Einschalten:</b> Dein {model} startet von selbst neu, um Vacuula zu laden. Ist er nach einigen Minuten noch aus, drücke den Start-Knopf oben einmal kurz.\n<b>Ausschalten:</b> Start-Knopf etwa 10 Sekunden gedrückt halten, bis alle Lichter aus sind.\nBlinkt das rote Licht, fehlt der Staubbehälter: wieder einsetzen.",
+  "finished.server.title": "Verbindung zum Server",
+  "finished.server.gen4.mdns": "Ziel: <b>vacuula.local</b>, Port <b>{port}</b>, verschlüsselt (TLS), nur mit dem Zertifikat deines Servers.\nDen Namen sucht der Roboter per mDNS im Netz; findet er ihn nicht, nimmt er <b>{ip}</b>.",
+  "finished.server.gen4.manual": "Ziel: <b>vacuula.local</b> = <b>{ip}</b>, Port <b>{port}</b>, verschlüsselt (TLS), nur mit dem Zertifikat deines Servers.\nDie Adresse steht fest in der hosts-Datei des Roboters (kein mDNS). Bekommt der Server eine neue IP-Adresse, führe den Installer erneut aus.",
+  "finished.server.gen3": "Ziel: <b>vacuula.local</b> = <b>{ip}</b>, Port <b>{port}</b>, verschlüsselt (TLS), nur mit dem Zertifikat deines Servers.\nDie Adresse steht fest in der hosts-Datei des Roboters (kein mDNS). Reserviere sie im Router; bekommt der Server eine neue IP-Adresse, führe den Installer erneut aus.",
+  "finished.server.web": "Weboberfläche: <a href='http://{url}'>http://{url}</a>",
 
   "wifi.gen23.pre.auto.button": "Automatisch verbinden",
   "wifi.gen23.pre.auto.connecting": "Dieser Computer verbindet sich mit „{ssid}“ …",

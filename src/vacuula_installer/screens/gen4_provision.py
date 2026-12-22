@@ -10,6 +10,18 @@ from vacuula_installer.widgets.spinner import SpinnerWidget
 STEP_KEYS = ("provision.gen4.step1", "provision.gen4.step2")
 
 
+def _instructions_html(text: str) -> str:
+    """Translation in lines: title, the steps, a closing note. Rendered as a
+    bold title, a numbered list and a paragraph. A translation still in the
+    older single-line HTML form is shown unchanged."""
+    lines = [line for line in text.split("\n") if line.strip()]
+    if len(lines) < 3:
+        return text
+    steps = "".join(f"<li>{line}</li>" for line in lines[1:-1])
+    return (f"<p style='margin-bottom:2px'><b>{lines[0]}</b></p>"
+            f"<ol style='margin-top:0px; margin-bottom:8px; -qt-list-indent:1'>{steps}</ol><p>{lines[-1]}</p>")
+
+
 class Gen4ProvisionScreen(QWidget):
     def __init__(self, translator: Translator, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -135,6 +147,7 @@ class Gen4ProvisionScreen(QWidget):
         self._title.setText(self._translator.tr("provision.title"))
         for text, key in zip(self._texts, STEP_KEYS):
             text.setText(self._translator.tr(key))
-        self._instructions.setText(self._translator.tr("provision.gen4.instructions", model=self._model))
+        self._instructions.setText(
+            _instructions_html(self._translator.tr("provision.gen4.instructions", model=self._model)))
         if self._error.isVisible():
             self._error.setText(self._translator.tr("provision.failed"))

@@ -82,6 +82,14 @@ class CircleLinkButton(QPushButton):
         self.setToolTip(self._translator.tr(self._spec.tooltip_key))
 
 
+def _section(title: str, lines: str) -> str:
+    """A bold title and a bullet list; the translation holds one bullet
+    per line (separated by newlines), so translators never write HTML lists."""
+    items = "".join(f"<li>{line}</li>" for line in lines.split("\n") if line.strip())
+    return (f"<p style='margin-bottom:2px'><b>{title}</b></p>"
+            f"<ul style='margin-top:0px; margin-bottom:8px; -qt-list-indent:1'>{items}</ul>")
+
+
 class FinishedScreen(QWidget):
     def __init__(self, translator: Translator, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -113,9 +121,16 @@ class FinishedScreen(QWidget):
         self.finished_subtitle.setOpenExternalLinks(True)
         self.finished_subtitle.setWordWrap(True)
 
-        # Model specific: how to switch the robot on/off, and where it will
-        # connect to. Filled by set_robot_info(); hidden until then, the
-        # generic subtitle above is shown instead.
+        # Model specific: one large line (unplug USB), then how to switch the
+        # robot on/off and where it will connect to, as short lists. Filled
+        # by set_robot_info(); hidden until then, the generic subtitle above
+        # is shown instead.
+        self._unplug = QLabel(self)
+        self._unplug.setObjectName("serversearchBodyLabel")
+        self._unplug.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self._unplug.setWordWrap(True)
+        self._unplug.hide()
+
         self._details = QLabel(self)
         self._details.setObjectName("serversearchDetailLabel")
         self._details.setAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -126,6 +141,7 @@ class FinishedScreen(QWidget):
         outer.addWidget(self._icon_label)
         outer.addWidget(self._finished_title)
         outer.addWidget(self.finished_subtitle)
+        outer.addWidget(self._unplug)
         outer.addWidget(self._details)
 
         outer.addSpacing(24)
@@ -160,20 +176,22 @@ class FinishedScreen(QWidget):
             server_key = "finished.server.gen4.manual" if info.manual_ip else "finished.server.gen4.mdns"
         else:
             server_key = "finished.server.gen3"
-        parts = (
-            tr(f"finished.power.{info.gen}", model=info.model),
-            tr("finished.server.title") + "<br>" + tr(server_key, ip=info.server_ip, port=info.robot_port),
-            tr("finished.server.web", url=self._vacuula_url),
+        return (
+            _section(tr("finished.power.title"), tr(f"finished.power.{info.gen}", model=info.model))
+            + _section(tr("finished.server.title"), tr(server_key, ip=info.server_ip, port=info.robot_port))
+            + "<p>" + tr("finished.server.web", url=self._vacuula_url) + "</p>"
         )
-        return "<br><br>".join(parts)
 
     def _retranslate(self) -> None:
         self._finished_title.setText(self._translator.tr("finished.title"))
         if self._robot is not None and self._robot.gen in ("gen3", "gen4"):
             self.finished_subtitle.hide()
+            self._unplug.setText(self._translator.tr("finished.unplug"))
+            self._unplug.show()
             self._details.setText(self._details_html(self._robot))
             self._details.show()
         else:
+            self._unplug.hide()
             self._details.hide()
             self.finished_subtitle.setText(self._translator.tr("finished.subtitle", url=self._vacuula_url))
             self.finished_subtitle.show()

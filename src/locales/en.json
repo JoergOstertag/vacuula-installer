@@ -1,5 +1,5 @@
 {
-  "String-version": "18",
+  "String-version": "19",
   "app.window_title": "Vacuula-ifiyer",
   "app.version": "Installer v{version}",
   "app.download_logs": "Download logs",
@@ -71,7 +71,7 @@
   "wifi.button": "Continue",
 
   "wifi.gen23.pre.title": "Connect to the robot's Wi-Fi",
-  "wifi.gen23.pre.explanation": "Connect this computer to the Wi-Fi network \"<b>Neato-{mac}</b>\"",
+  "wifi.gen23.pre.explanation": "Connect this computer to the Wi-Fi network \"<b>Neato-{mac}</b>\".",
   "wifi.gen23.pre.disclaimer": "<i>Just like with the original app, your robot needs to be set up via its own Wi-Fi connection. A network with the above name should show up soon! If it does not appear within a couple minutes, try restarting your computer's Wi-Fi, then the installer and lastly the robot</i>",
   "wifi.gen23.pre.try_connection": "I have connected!",
 
@@ -153,18 +153,20 @@
 
   "provision.gen4.step1": "Connecting to robot",
   "provision.gen4.step2": "Uploading Vacuula",
-  "provision.gen4.instructions": "<b>Last step: restart your {model} so it loads Vacuula</b><br><br>1. <b>Turn it off:</b> press and hold the power button (the start button on top of the robot) until all lights go out, then release it.<br>2. Wait a few seconds.<br>3. <b>Turn it on:</b> press the power button once briefly.<br>4. Wait until the robot has fully started, it plays a sound when it is ready.<br><br>The USB cable may stay plugged in. As soon as the robot turns off, the installer moves on to the last page.",
+  "provision.gen4.instructions": "Last step: restart your {model} so it loads Vacuula\n<b>Off:</b> hold the start button on top until all lights go out, then release it.\nWait a few seconds.\n<b>On:</b> press the start button once briefly.\nWait until the robot has started, it plays a sound when it is ready.\nThe USB cable may stay plugged in. As soon as the robot turns off, the installer moves on to the last page.",
 
   "finished.title": "Robot <i>bitten</i> by Vacuula",
-  "finished.subtitle": "You may now disconnect the robot from your computer and turn the robot on! Then please wait for the robot to show up in your <a href='http://{url}'>Vacuula server!</a>",
+  "finished.unplug": "You can unplug the USB cable now.",
+  "finished.power.title": "Turning it on and off",
+  "finished.subtitle": "You may now disconnect the robot from your computer. If it is off, turn it on and wait for it to show up in your <a href='http://{url}'>Vacuula server</a>.",
 
-  "finished.power.gen4": "<b>You can unplug the USB cable now.</b><br><b>Turn your {model} on:</b> if it is still off, press the power button (the start button on top) once briefly and wait for the start-up sound.<br><b>Turn it off later:</b> hold the power button until all lights go out.",
-  "finished.power.gen3": "<b>You can unplug the USB cable now.</b><br><b>Your {model} restarts by itself</b> to load Vacuula, that is why it disconnected. Wait until it has fully started; without the dustbin the red error light flashes, put the dustbin back in.<br><b>Still off after a few minutes?</b> Press the power button (the start button on top) once briefly.<br><b>Turn it off later:</b> hold the power button about 10 seconds until all lights go out.",
-  "finished.server.title": "<b>How the robot reaches your server</b>",
-  "finished.server.gen4.mdns": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. The robot looks up vacuula.local via mDNS in your network; if that fails it uses the address found during the install, <b>{ip}</b>.",
-  "finished.server.gen4.manual": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. Because you entered the address by hand, vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file (no mDNS). If the server gets a new IP address, run the installer again.",
-  "finished.server.gen3": "It connects to <b>vacuula.local</b>, port <b>{port}</b>, encrypted with TLS. It only trusts the certificate of your server, which the installer copied onto the robot. vacuula.local is fixed to <b>{ip}</b> in the robot's hosts file, the robot does not use mDNS. If the server gets a new IP address, the robot can no longer find it: reserve the address in your router or run the installer again.",
-  "finished.server.web": "Control the robot in the web interface of your server: <a href='http://{url}'>http://{url}</a>",
+  "finished.power.gen4": "<b>On:</b> if your {model} is still off, press the start button on top once briefly and wait for the start-up sound.\n<b>Off:</b> hold the start button until all lights go out.",
+  "finished.power.gen3": "<b>On:</b> your {model} restarts by itself to load Vacuula. If it is still off after a few minutes, press the start button on top once briefly.\n<b>Off:</b> hold the start button for about 10 seconds until all lights go out.\nIf the red light flashes, the dustbin is missing: put it back in.",
+  "finished.server.title": "Connection to the server",
+  "finished.server.gen4.mdns": "Target: <b>vacuula.local</b>, port <b>{port}</b>, encrypted (TLS), trusting only your server's certificate.\nThe robot looks up the name via mDNS; if that fails it uses <b>{ip}</b>.",
+  "finished.server.gen4.manual": "Target: <b>vacuula.local</b> = <b>{ip}</b>, port <b>{port}</b>, encrypted (TLS), trusting only your server's certificate.\nThe address is fixed in the robot's hosts file (no mDNS). If the server gets a new IP address, run the installer again.",
+  "finished.server.gen3": "Target: <b>vacuula.local</b> = <b>{ip}</b>, port <b>{port}</b>, encrypted (TLS), trusting only your server's certificate.\nThe address is fixed in the robot's hosts file (no mDNS). Reserve it in your router; if the server gets a new IP address, run the installer again.",
+  "finished.server.web": "Web interface: <a href='http://{url}'>http://{url}</a>",
 
   "wifi.gen23.pre.auto.button": "Connect automatically",
   "wifi.gen23.pre.auto.connecting": "Connecting this computer to \"{ssid}\"…",
